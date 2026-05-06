@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BGM 平台 - 無人聲背景音樂庫</title>
+  <meta name="description" content="多標籤、無人聲背景音樂，隨意試聽並提供高音質 MP3 免費下載。">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- MP3 encoder in pure JS -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="glow-bg"></div>
+
+  <header class="main-header">
+    <div class="logo">
+      <span class="icon">🎹</span>
+      <h1>AI Music <span class="brand-sub">BGM Library</span></h1>
+    </div>
+    <div class="header-desc">無人聲背景音樂</div>
+  </header>
+
+  <main class="app-container">
+    <!-- Top Filter Section -->
+    <section class="tag-filter-section">
+      <div class="filter-title">
+        <h2>🏷️ 標籤分類篩選</h2>
+        <span class="tag-counter" id="active-tag-label">顯示全部歌曲</span>
+      </div>
+      <div class="tags-cloud" id="tags-cloud">
+        <!-- Filter buttons dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- Track List Section -->
+    <section class="tracks-section">
+      <div class="section-heading">
+        <h2>🎵 推薦背景音樂 (Strudel 引擎播放)</h2>
+        <p class="section-desc">點擊播放試聽 Strudel 音訊，或點擊下載由瀏覽器即時生成 MP3 檔案</p>
+      </div>
+      <div class="tracks-grid" id="tracks-grid">
+        <!-- Tracks are dynamically rendered via app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom Player Bar -->
+  <footer class="player-bar" id="player-bar">
+    <div class="player-left">
+      <div class="track-artwork">🎹</div>
+      <div class="track-info">
+        <h3 id="player-title">尚未選取音樂</h3>
+        <p id="player-tags">點選任何歌曲來播放</p>
+      </div>
+    </div>
+
+    <div class="player-center">
+      <div class="player-buttons">
+        <button class="ctrl-btn ctrl-btn-main" id="btn-toggle-play" title="播放 / 暫停">▶</button>
+      </div>
+      <div class="player-progress-row">
+        <span class="guide-note" id="guide-status">利用 Strudel WebAudio 引擎在瀏覽器即時播放，零流量負擔！</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <span class="status-indicator-label" id="playback-status">已就緒</span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

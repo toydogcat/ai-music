@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strudel Premium REPL | Local Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="repl.css">
+</head>
+<body class="repl-body">
+    <div class="glow-bg"></div>
+    
+    <nav class="side-nav" id="side-nav">
+        <div class="nav-header">
+            <span class="logo-icon">🎹</span>
+            <h2>Music Library</h2>
+        </div>
+        <div class="file-list" id="file-list">
+            <!-- Dynamically populated -->
+            <div class="loading-spinner">Loading tracks...</div>
+        </div>
+        <div class="nav-footer">
+            <button class="nav-btn" id="btn-new-file">
+                <span class="btn-icon">+</span> New Sketch
+            </button>
+        </div>
+    </nav>
+
+    <main class="repl-container">
+        <header class="repl-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menu-toggle">☰</button>
+                <div class="current-file-info">
+                    <h1 id="active-filename">Untitled Sketch</h1>
+                    <span class="status-badge" id="playback-status">Stopped</span>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="transport-controls">
+                    <button class="ctrl-btn play-btn" id="play-btn" title="Run Code (Ctrl+Enter)">
+                        <span class="icon">▶</span> Run
+                    </button>
+                    <button class="ctrl-btn stop-btn" id="stop-btn" title="Stop (Ctrl+.)">
+                        <span class="icon">■</span> Stop
+                    </button>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <canvas id="visualizer" class="visualizer"></canvas>
+            </div>
+        </header>
+
+        <section class="editor-section">
+            <div id="editor-container" class="editor-container"></div>
+        </section>
+
+        <footer class="repl-footer">
+            <div class="footer-item">
+                <span class="label">Engine:</span>
+                <span class="value">Strudel WebAudio</span>
+            </div>
+            <div class="footer-item">
+                <span class="label">Shortcut:</span>
+                <span class="value">Ctrl + Enter to Play</span>
+            </div>
+            <div class="footer-item console-log" id="console-output">
+                Ready to jam.
+            </div>
+        </footer>
+    </main>
+
+    <script type="module" src="repl.js"></script>
+</body>
+</html>

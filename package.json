@@ -1,0 +1,21 @@
+{
+  "name": "ai-music",
+  "version": "1.0.0",
+  "description": "AI Music BGM Library with Strudel REPL",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@strudel/web": "^1.1.0",
+    "codemirror": "^6.0.1",
+    "@codemirror/lang-javascript": "^6.2.2",
+    "@codemirror/theme-one-dark": "^6.1.2"
+  }
+}
