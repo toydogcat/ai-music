@@ -519,3 +519,21 @@ input[type="range"]::-webkit-slider-thumb:hover {
   0% { transform: rotate(0); }
   100% { transform: rotate(4deg) scale(1.05); }
 }
+
+/* Active Track Card Highlight */
+.track-card.playing {
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 20px var(--accent-cyan-glow) !important;
+  background: rgba(6, 182, 212, 0.08) !important;
+}
+
+.track-card.playing::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  z-index: 10;
+}

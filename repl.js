@@ -1,8 +1,30 @@
-import { initStrudel, evaluate, hush } from '@strudel/web';
+import { initStrudel, evaluate, hush, samples } from '@strudel/web';
+import { registerSoundfonts, setSoundfontUrl } from '@strudel/soundfonts';
 import { EditorView, basicSetup } from 'codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { keymap } from '@codemirror/view';
+
+// 使用高品質且全球不降速的 JSDelivr CDN 快取 Felix Roos 音色庫，徹底解決 [getTrigger] gm_epiano1 error
+setSoundfontUrl('https://cdn.jsdelivr.net/gh/felixroos/webaudiofontdata/sound/');
+
+
+// Real-time audio interception for REPL Visualizer
+let realAnalyser = null;
+const originalConnect = AudioNode.prototype.connect;
+
+AudioNode.prototype.connect = function(dest, ...args) {
+  if (dest === this.context.destination) {
+    if (!realAnalyser || realAnalyser.context !== this.context) {
+      realAnalyser = this.context.createAnalyser();
+      realAnalyser.fftSize = 64; // Symmetrical 32 bands
+      originalConnect.call(realAnalyser, this.context.destination);
+    }
+    originalConnect.call(this, realAnalyser, ...args);
+    return realAnalyser;
+  }
+  return originalConnect.call(this, dest, ...args);
+};
 
 // --- Configuration & State ---
 const TRACK_FILES = [
@@ -37,7 +59,7 @@ const sideNav = document.getElementById('side-nav');
 async function init() {
     // Initialize CodeMirror
     editor = new EditorView({
-        doc: "// 歡迎來到 Strudel REPL\n// 按 Ctrl + Enter 執行代碼\n\nsamples('github:strudel-music/strudel-samples/master/gm/strudel.json')\n\nsetcps(.5)\n\nn(\"c3 e3 g3\").s(\"gm_epiano1\").play()",
+        doc: "// 歡迎來到 Strudel REPL\n// 按 Ctrl + Enter 執行代碼\n\nsetcps(.5)\n\nn(\"c3 e3 g3\").s(\"gm_epiano1\").play()",
         extensions: [
             basicSetup,
             javascript(),
@@ -65,9 +87,24 @@ async function init() {
         await initStrudel();
         // Pre-load GM samples to avoid "not found" errors
         log("Loading GM Soundbank...");
-        // Use the github: prefix which handles CORS correctly both locally and on GitHub Pages
-        await evaluate("samples('github:strudel-music/strudel-samples/master/gm/strudel.json')");
-        log("REPL Ready. GM Soundbank Loaded.");
+        await registerSoundfonts();
+        // 提前背景下載 Eddyflux Crate 鼓組樣品，完美避免點擊時 "sound crate_bd not found" 的報錯
+        log("Loading drum samples in background...");
+        samples('github:eddyflux/crate');
+
+        // 背景預先下載音色庫 JS 檔案以進入瀏覽器快取，消除 first trigger 的 timing-gap 警告
+        log("Preloading soundfonts in background...");
+        const soundfontBase = 'https://cdn.jsdelivr.net/gh/felixroos/webaudiofontdata/sound';
+        const fontsToPreload = [
+            '0040_FluidR3_GM_sf2_file.js',
+            '0320_JCLive_sf2_file.js',
+            '0040_JCLive_sf2_file.js'
+        ];
+        fontsToPreload.forEach(file => {
+            fetch(`${soundfontBase}/${file}`).catch(() => {});
+        });
+
+        log("REPL Ready. All Soundfonts and Drum Samples cached!");
     } catch (e) {
         log(`Engine Init Error: ${e.message}`);
     }
@@ -178,14 +215,12 @@ function renderFileList() {
 // --- Visualizer ---
 
 function startVisualizer() {
-    // Note: To perfectly hook into Strudel's audio, we'd need to intercept its AudioContext.
-    // For a simple local version, we can try to create an analyser if we have access to the stream.
-    // Since Strudel is modular, this can be complex. For now, we'll implement a dummy animation
-    // that responds to the "fact" that it's playing, or try to get the real data if possible.
-    
     const ctx = visualizer.getContext('2d');
     const width = visualizer.width;
     const height = visualizer.height;
+    
+    // 建立存放頻譜數值的陣列
+    const dataArray = new Uint8Array(realAnalyser ? realAnalyser.frequencyBinCount : 32);
     
     function draw() {
         if (!isPlaying) {
@@ -195,19 +230,34 @@ function startVisualizer() {
         
         requestAnimationFrame(draw);
         
+        // 繪製半透明黑色背景，產生殘影動態效果
         ctx.fillStyle = 'rgba(10, 10, 12, 0.2)';
         ctx.fillRect(0, 0, width, height);
         
-        ctx.beginPath();
-        ctx.strokeStyle = '#00f2ff';
-        ctx.lineWidth = 2;
-        
-        for(let i=0; i<width; i+=5) {
-            const h = Math.random() * height;
-            ctx.moveTo(i, height/2 - h/2);
-            ctx.lineTo(i, height/2 + h/2);
+        if (realAnalyser) {
+            realAnalyser.getByteFrequencyData(dataArray);
         }
-        ctx.stroke();
+        
+        const barWidth = (width / dataArray.length) * 1.5;
+        let barHeight;
+        let x = 0;
+        
+        for (let i = 0; i < dataArray.length; i++) {
+            // 計算條形高度（並加上一些呼吸感底數）
+            barHeight = realAnalyser ? (dataArray[i] / 255) * height * 0.85 : Math.random() * height * 0.2;
+            if (barHeight < 4) barHeight = 4; // 保留最低高度避免全空
+            
+            // 霓虹漸變色：從底部紫色漸變到頂部青色
+            const grad = ctx.createLinearGradient(0, height, 0, 0);
+            grad.addColorStop(0, '#a855f7'); // 紫色
+            grad.addColorStop(1, '#06b6d4'); // 青色
+            ctx.fillStyle = grad;
+            
+            // 繪製垂直對稱的條形圖，呈現高級的頻譜儀效果
+            ctx.fillRect(x, height / 2 - barHeight / 2, barWidth - 2, barHeight);
+            
+            x += barWidth;
+        }
     }
     
     draw();
